@@ -4,6 +4,10 @@ Setup: `pip install -r requirements.txt`, set the machine clock to IST, edit `co
 (fill `holidays` with NSE holiday dates as "YYYY-MM-DD"; check `universe` tickers still exist with `python check_universe.py`).
 Optional Telegram alerts: env vars `TG_TOKEN`, `TG_CHAT`.
 
+Upstox sandbox (optional, no real money): set env var `UPSTOX_SANDBOX_ACCESS_TOKEN` (token lasts 30 days),
+run `python broker.py test`, then set `"broker": "sandbox"` in `config.json` (`"paper"` turns it off).
+Orders and replies are logged in the `orders` table of `data/log.db`.
+
 Commands (run from this folder):
 - `python selftest.py`   offline checks (costs, trigger, stop/target, live look-ahead, day limits)
 - `python main.py fetch`     download and save 5m/1m bars for the universe

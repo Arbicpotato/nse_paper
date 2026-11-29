@@ -62,4 +62,40 @@ assert tr is None and note.startswith("skipped: costs"), (tr, note)
 
 # pre-prepped frames give identical results
 assert engine.simulate_day(engine.prep(up), day, cfg, prepped=True)[0] == engine.simulate_day(up, day, cfg)[0]
+# broker: paper sends nothing; sandbox sends each leg once; no exit if the entry failed
+import os
+import tempfile
+
+import broker
+import db
+
+c = db.connect(os.path.join(tempfile.mkdtemp(), "t.db"))
+sent, quiet = [], lambda m: None
+ok = lambda sym, side, qty: sent.append((sym, side, qty)) or ["1"]
+t = dict(date="2026-11-23", symbol="A", side="SHORT", qty=3, status="open")
+broker.mirror(c, [t], {}, quiet, ok)
+broker.mirror(c, [t], {"broker": "live"}, quiet, ok)
+assert sent == []
+sb = {"broker": "sandbox"}
+broker.mirror(c, [t], sb, quiet, ok)
+broker.mirror(c, [{**t, "status": "closed"}], sb, quiet, ok)
+broker.mirror(c, [{**t, "status": "closed"}], sb, quiet, ok)
+assert sent == [("A", "SELL", 3), ("A", "BUY", 3)], sent
+
+
+def boom(*a):
+    raise RuntimeError("no")
+
+
+b = {**t, "symbol": "B", "status": "closed"}
+broker.mirror(c, [b], sb, quiet, boom)
+broker.mirror(c, [b], sb, quiet, ok)
+assert len(sent) == 2 and db.order_status(c, b["date"], "B", "exit") == "skipped"
+# ML alert: silent below the AUC bar, never claims ML is in use
+import ml
+
+assert ml.gate_alert(False, 0.47, ["x"]) is None and ml.gate_alert(False, float("nan"), []) is None
+assert "gate still off: x" in ml.gate_alert(False, 0.56, ["x"])
+assert "waiting" in ml.gate_alert(False, 0.56, [])
+assert "gate ON" in ml.gate_alert(True, 0.6, [])
 print("selftest ok")

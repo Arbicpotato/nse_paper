@@ -16,7 +16,20 @@ def connect(path="data/log.db"):
               "(day, symbol, rank, score, bias, triggered, note, PRIMARY KEY (day, symbol))")
     c.execute("CREATE TABLE IF NOT EXISTS model_log (day, kind, symbol, value, note)")
     c.execute("CREATE TABLE IF NOT EXISTS ledger (effective TEXT, amount REAL, note TEXT, created TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS orders "
+              "(day, symbol, leg, side, qty, status, info, at, PRIMARY KEY (day, symbol, leg))")
     return c
+
+
+def order_status(c, day, sym, leg):
+    r = c.execute("SELECT status FROM orders WHERE day=? AND symbol=? AND leg=?", (str(day), sym, leg)).fetchone()
+    return r["status"] if r else None
+
+
+def log_order(c, day, sym, leg, side, qty, status, info):
+    c.execute("INSERT OR REPLACE INTO orders VALUES (?,?,?,?,?,?,?,datetime('now','localtime'))",
+              (str(day), sym, leg, side, qty, status, info))
+    c.commit()
 
 
 def save_trades(c, trades, table="trades"):

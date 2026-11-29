@@ -11,6 +11,7 @@ from datetime import date, time as dtime, timedelta
 
 import pandas as pd
 
+import broker
 import db
 import engine
 import notify
@@ -160,6 +161,7 @@ def tick(c, picks, cfg, today, now):
         if tr["status"] == "closed" and (old is None or old["status"] == "open"):
             notify.send(f"EXIT {tr['symbol']} {tr['exit_reason']} @ {tr['exit_price']}  net Rs {tr['net']}")
     db.save_trades(c, trades)
+    broker.mirror(c, trades, cfg, notify.send)     # sends nothing unless config "broker" is "sandbox"
     return bars
 
 

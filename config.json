@@ -17,6 +17,7 @@
   "min_daily_range": 0.015,
   "max_drawdown_pct": 0.15,
   "rule_version": "v4",
+  "broker": "sandbox",
   "holidays": [
     "2026-11-24",
     "2026-12-25"

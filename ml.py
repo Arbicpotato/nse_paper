@@ -11,6 +11,7 @@ from sklearn.metrics import brier_score_loss, roc_auc_score
 
 import db
 import engine
+import notify
 from engine import rsi
 
 MODELS = "data/models"
@@ -84,6 +85,16 @@ def update_gate(auc, lo, n_test, n_kept, net_all, net_kept, today=None):
     return h["on"], why
 
 
+def gate_alert(on, lo, why):
+    """Message for a train run worth looking at, else None. Alert only: it changes nothing."""
+    if on:
+        return "ML gate ON: review before using. Live trading still uses the RULES."
+    if lo >= GATE_MIN_AUC_LO:
+        return (f"ML: AUC lower bound {lo:.2f} passed (>= {GATE_MIN_AUC_LO}), gate still off: "
+                + ("; ".join(why) or "waiting for enough passing runs") + ". Live trading still uses the RULES.")
+    return None
+
+
 # ---------------------------------------------------------------- trade scorer
 def _trade_frame(rows):
     df = pd.DataFrame(rows)
@@ -133,6 +144,9 @@ def train_trade_scorer(cfg, c):
                           float(net[keep].mean()) if keep.any() else float("nan"))
     print(f"ML gate (report only, live trading ignores it): {'ON' if on else 'OFF - rules stay in charge'}"
           + ("" if on else "; " + "; ".join(why)))
+    msg = gate_alert(on, lo, why)
+    if msg:
+        notify.send(msg)
     hold = df.symbol.isin(sorted(df.symbol.unique())[::4]).values        # stocks the model never saw
     if hold.sum() >= 30 and (~hold).sum() >= 30 and len(set(y[hold])) == 2:
         mh = _clf().fit(X[~hold], y[~hold])
