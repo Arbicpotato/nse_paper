@@ -218,8 +218,8 @@ h2 i{font-style:normal;letter-spacing:-.01em;text-transform:none;font-size:15px;
 /* tables */
 .scroll{overflow-x:auto;margin:0 -8px;padding:0 8px 6px}
 table{border-collapse:collapse;width:100%}
-th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:400;text-align:left;padding:8px 12px}
-td{padding:13px 12px;border-top:1px solid var(--line);white-space:nowrap;font-size:14px}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:400;text-align:left;padding:8px 9px}
+td{padding:13px 9px;border-top:1px solid var(--line);white-space:nowrap;font-size:14px}
 td.r,th.r{text-align:right}
 tbody tr{transition:background .2s}tbody tr:hover{background:var(--hover)}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;letter-spacing:.1em;border:1px solid currentColor}
@@ -281,7 +281,7 @@ var TH={};function readTheme(){var cs=getComputedStyle(root);['grid','label','cr
 
 /* ---------- data ---------- */
 var BARS={},DC={};
-function loadBars(){BARS={};DC={};Object.keys(D.bars).forEach(function(s){var b=D.bars[s];BARS[s]=b?b.t.map(function(_,i){return{o:b.o[i],h:b.h[i],l:b.l[i],c:b.c[i],v:b.v[i],a:b.a?b.a[i]:null,r:b.r?b.r[i]:null,q:b.q?b.q[i]:null}}):null})}
+function loadBars(){BARS={};DC={};Object.keys(D.bars).forEach(function(s){var b=D.bars[s];BARS[s]=b?b.t.map(function(_,i){return{o:b.o[i],h:b.h[i],l:b.l[i],c:b.c[i],v:b.v[i],a:b.a?b.a[i]:null,r:b.r?b.r[i]:null,q:b.q?b.q[i]:null,x:b.x?b.x[i]:null}}):null})}
 loadBars();
 function tstr(sym,i){var t=D.bars[sym].t[0].split(':'),m=(+t[0])*60+(+t[1])+i*5;return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
 function vwap(b){var pv=0,v=0,any=false,last=null;var out=b.map(function(x){var tp=(x.h+x.l+x.c)/3;pv+=tp*x.v;v+=x.v;if(x.v>0)any=true;if(v>0)last=pv/v;return last});return any?out:null}
@@ -301,7 +301,7 @@ function patterns(b){
 function derived(sym){var c=DC[sym];if(!c){var b=BARS[sym];c=DC[sym]={vw:vwap(b),pats:patterns(b)}}return c}
 
 /* ---------- engine indicators under the chart (display only), each toggled by a button ---------- */
-var IP={rsi:{n:'RSI 14',k:'r',d:0},atr:{n:'ATR %',k:'a',d:2},rv:{n:'Rel vol',k:'q',d:2}},IK=['rsi','atr','rv'],IND={};
+var IP={rsi:{n:'RSI 14',k:'r',d:0},atr:{n:'ATR %',k:'a',d:2},rv:{n:'Rel vol',k:'q',d:2},cr:{n:'Cost/risk %',k:'x',d:1}},IK=['rsi','atr','rv','cr'],IND={};
 try{IND=JSON.parse(localStorage.getItem('nseind'))||{}}catch(e){}
 function indOn(k){return IND[k]!==false}
 function panels(b){return IK.filter(function(k){return indOn(k)&&b.some(function(x){return x[IP[k].k]!=null})})}
@@ -374,14 +374,18 @@ function render(){
   $('open').textContent=D.nOpen;$('openSub').innerHTML='P&amp;L '+money(D.unreal)+' before exit costs';
   if(D.nClosed){$('win').innerHTML=Math.round(100*D.wins/D.nClosed)+'<span style="font-size:.5em;color:var(--dim)">%</span>';$('winSub').textContent=D.wins+' of '+D.nClosed+' closed trades won'}
   else{$('win').innerHTML='<span class="dim">\u2014</span>';$('winSub').textContent='no closed trades yet'}
+  if(D.costRisk==null){$('costRisk').innerHTML='<span class="dim">\u2014</span>';$('costSub').textContent='no closed trades yet'}
+  else{$('costRisk').innerHTML=Math.round(100*D.costRisk)+'<span style="font-size:.5em;color:var(--dim)">%</span>';
+    $('costSub').textContent='charges + slippage as a share of risk'+(D.costMax!=null?' (entry gate: '+Math.round(100*D.costMax)+'%)':'')}
   if(!SEEN&&!RM&&!booted){var t0=null;(function f(t){t0=t0||t;var k=Math.min((t-t0)/1400,1),e=1-Math.pow(1-k,3);$('bal').innerHTML=bigHTML(D.balance*e);if(k<1)requestAnimationFrame(f)})(performance.now())}
   else $('bal').innerHTML=bigHTML(D.balance);
 
   $('cmeta').textContent=D.watchDay===D.today?'Live 5 min \u00b7 IST \u00b7 today':'Last session \u00b7 IST \u00b7 watching picks for '+D.watchDay;
   $('today-date').textContent='('+D.today+')';
-  $('tradesBox').innerHTML=table(['Stock','Side','Qty','Entry','Stop','Target','Exit / now','Net Rs'],D.trades.map(function(t){
+  $('tradesBox').innerHTML=table(['Stock','Side','Qty','Entry','Stop','Target','Exit / now','Cost %','Net Rs'],D.trades.map(function(t){
     return ['<b style="font-weight:600">'+esc(t.symbol)+'</b>',side(t.side),t.qty,IN(t.entry,2),t.stop==null?'':IN(t.stop,2),t.target==null?'':IN(t.target,2),
-      t.status==='closed'?'<span class="num">'+esc(t.exit)+'</span> <span class="chip">'+esc(t.reason||'')+'</span>':'<span class="chip open">OPEN, now '+(t.px==null?'n/a':IN(t.px,2))+'</span>',money(t.pnl)]}),[2,3,4,5,7]);
+      t.status==='closed'?'<span class="num">'+esc(t.exit)+'</span> <span class="chip">'+esc(t.reason||'')+'</span>':'<span class="chip open">OPEN, now '+(t.px==null?'n/a':IN(t.px,2))+'</span>',
+      t.costRisk==null?'<span class="dim">\u2014</span>':Math.round(100*t.costRisk)+'%',money(t.pnl)]}),[2,3,4,5,7,8]);
   $('picksFor').textContent=D.picksDay?'for '+D.picksDay:'';
   $('picksBox').innerHTML=table(['#','Stock','Bias','Score','Use'],D.picks.map(function(p){
     return ['<span class="dim">'+p.rank+'</span>','<b style="font-weight:600">'+esc(p.symbol)+'</b>',side(p.bias),p.score.toFixed(2),'<span class="chip '+p.use+'">'+p.use+'</span>']}),[3]);
@@ -417,16 +421,16 @@ function Chart(host,sym,compact){
     ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y-8,PADR-8,16,8);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.font='500 10.5px Helvetica Neue Light, Helvetica, Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x+(PADR-8)/2,y+.5)}
   function panel(k,top,h,b,shown,L,R){
-    var sp=IP[k],v=b.map(function(x){return x[sp.k]}),ok=v.filter(function(x){return x!=null}),th=k==='atr'?D.ind.minAtr:k==='rv'?D.ind.minRv:null,hi=100,i,first=true;
+    var sp=IP[k],v=b.map(function(x){return x[sp.k]}),ok=v.filter(function(x){return x!=null}),th=k==='atr'?D.ind.minAtr:k==='rv'?D.ind.minRv:k==='cr'?D.ind.maxCost:null,hi=100,i,first=true;
     if(k!=='rsi')hi=Math.max(th*1.6,Math.max.apply(null,ok)*1.1);
     var Yp=function(q){return top+h-q/hi*h};
     ctx.save();ctx.strokeStyle=TH.grid;ctx.lineWidth=1;ctx.strokeRect(L+.5,top+.5,R-L-1,h-1);
     if(k==='rsi'){[[D.ind.rsiL,'rgba(47,143,91,.13)'],[D.ind.rsiS,'rgba(196,80,63,.13)']].forEach(function(z){ctx.fillStyle=z[1];ctx.fillRect(L,Yp(z[0][1]),R-L,Yp(z[0][0])-Yp(z[0][1]))})}
     if(th!=null){ctx.strokeStyle=TH.or;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(L,Yp(th));ctx.lineTo(R,Yp(th));ctx.stroke();ctx.setLineDash([])}
-    if(k==='rv'){var bw=Math.max(1.5,geo.step*.62);for(i=0;i<shown;i++){if(v[i]==null)continue;ctx.fillStyle=v[i]>=th?'#2f8f5b':TH.neutral;ctx.globalAlpha=.8;ctx.fillRect(geo.X(i)-bw/2,Yp(v[i]),bw,top+h-Yp(v[i]))}ctx.globalAlpha=1}
+    if(k==='rv'||k==='cr'){var bw=Math.max(1.5,geo.step*.62);for(i=0;i<shown;i++){if(v[i]==null)continue;ctx.fillStyle=k==='cr'?(th==null||v[i]<=th?'#2f8f5b':'#c4503f'):(v[i]>=th?'#2f8f5b':TH.neutral);ctx.globalAlpha=.8;ctx.fillRect(geo.X(i)-bw/2,Yp(v[i]),bw,top+h-Yp(v[i]))}ctx.globalAlpha=1}
     else{ctx.strokeStyle='#3b6ea5';ctx.lineWidth=1.4;ctx.beginPath();for(i=0;i<shown;i++){if(v[i]==null)continue;first?ctx.moveTo(geo.X(i),Yp(v[i])):ctx.lineTo(geo.X(i),Yp(v[i]));first=false}ctx.stroke()}
     ctx.fillStyle=TH.label;ctx.font='10px Helvetica Neue Light, Helvetica, Arial, sans-serif';ctx.textBaseline='top';ctx.textAlign='left';
-    ctx.fillText(sp.n+(th!=null?'  (engine min '+IN(th,k==='atr'?2:1)+')':'  (long 55-72, short 28-45)'),L+4,top+3);
+    ctx.fillText(sp.n+(k==='cr'?(th!=null?'  (entry gate max '+IN(th,0)+'%, est. if entered on this bar)':'  (est. if entered on this bar)'):th!=null?'  (engine min '+IN(th,k==='atr'?2:1)+')':'  (long 55-72, short 28-45)'),L+4,top+3);
     if(ok.length){ctx.textBaseline='middle';ctx.fillText(IN(ok[ok.length-1],sp.d),R+8,top+h/2)}
     ctx.restore()}
   me.size=function(){DPR=Math.min(window.devicePixelRatio||1,2);W=host.clientWidth;H=host.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ov.width=W*DPR;ov.height=H*DPR;me.draw();me.drawOv()};
@@ -620,6 +624,7 @@ TEMPLATE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
       <div class="stat"><div><span class="k">Today P&amp;L</span><span class="s" id="todaySub"></span></div><span class="v" id="today"></span></div>
       <div class="stat"><div><span class="k">Open positions</span><span class="s" id="openSub"></span></div><span class="v" id="open"></span></div>
       <div class="stat"><div><span class="k">Win rate &middot; today</span><span class="s" id="winSub"></span></div><span class="v" id="win"></span></div>
+      <div class="stat"><div><span class="k">Cost / risk &middot; today</span><span class="s" id="costSub"></span></div><span class="v" id="costRisk"></span></div>
     </div>
   </section>
 </div>
@@ -635,7 +640,7 @@ TEMPLATE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
           </div>
           <div class="ctl">
             <div class="seg" id="vseg"><a id="vSingle" href="?v=single" aria-pressed="true">Single</a><a id="vGrid" href="?v=grid" aria-pressed="false">All charts</a></div>
-            <span id="iseg" aria-label="Indicator panels"><button class="btn ibtn" data-k="rsi" type="button" aria-pressed="true">RSI</button><button class="btn ibtn" data-k="atr" type="button" aria-pressed="true">ATR</button><button class="btn ibtn" data-k="rv" type="button" aria-pressed="true">Rel vol</button></span>
+            <span id="iseg" aria-label="Indicator panels"><button class="btn ibtn" data-k="rsi" type="button" aria-pressed="true">RSI</button><button class="btn ibtn" data-k="atr" type="button" aria-pressed="true">ATR</button><button class="btn ibtn" data-k="rv" type="button" aria-pressed="true">Rel vol</button><button class="btn ibtn" data-k="cr" type="button" aria-pressed="true">Cost/risk</button></span>
             <button class="btn" id="patBtn" aria-pressed="true">patterns: on</button>
           </div>
         </div>
@@ -886,7 +891,33 @@ def _naive_index(df):
     return df.index.tz_localize(None) if df.index.tz is not None else df.index
 
 
-def bars_payload(df):
+def cost_series(df, cx):
+    """Live cost-to-risk estimate (%) for a trade entered on each bar's close, same sizing and cost model as engine._trade.
+    Side is taken from price vs VWAP. None until the opening range is done, or while ATR/VWAP warm up. Display only."""
+    n = len(df)
+    try:
+        import numpy as np
+        from costs import round_trip
+        orb = df.between_time("09:15", "09:25")
+        if cx is None or len(orb) < 3 or "atr" not in df:
+            return [None] * n
+        mid, or_end, out = (orb.high.max() + orb.low.min()) / 2, orb.index[-1], [None] * n
+        for i, (ts, r) in enumerate(df.iterrows()):
+            if ts <= or_end or r.atr != r.atr or r.vwap != r.vwap:
+                continue
+            entry, side = float(r.close), (1 if r.close >= r.vwap else -1)
+            risk = float(np.clip(abs(entry - mid), cx["atr_min"] * r.atr, cx["atr_max"] * r.atr))
+            qty = min(int(cx["risk"] // risk), int(cx["cap"] // entry)) if risk > 0 else 0
+            if qty < 1:
+                continue
+            cost = round_trip(entry, entry, qty, side) + 2 * cx["slip"] * entry * qty
+            out[i] = round(100 * cost / (risk * qty), 1)
+        return out
+    except Exception:
+        return [None] * n
+
+
+def bars_payload(df, cx=None):
     """Columns the browser needs to draw the chart. None if there are no bars."""
     if df is None:
         return None
@@ -896,7 +927,7 @@ def bars_payload(df):
            "c": r2(df.close), "v": [int(v) if v == v else 0 for v in vol]}
     if "atr" in df:                                              # engine indicators; None while still warming up
         col = lambda ser, d: [None if v != v else round(float(v), d) for v in ser]
-        out.update(a=col(df.atr / df.close * 100, 3), r=col(df.rsi, 1), q=col(df.relvol, 2))
+        out.update(a=col(df.atr / df.close * 100, 3), r=col(df.rsi, 1), q=col(df.relvol, 2), x=cost_series(df, cx))
     return out
 
 
@@ -931,6 +962,17 @@ def _ml_info():
         return None
 
 
+def _cost_parts(t):
+    """(charges + slippage in Rs, risk in Rs) for one trade row, or (None, None) if the DB row lacks them.
+    Same idea as the entry cost gate in engine._trade: share of the trade's risk eaten by costs."""
+    try:
+        risk = float(t["risk_rs"] or 0)
+        cost = float(t["charges"] or 0) + float(t["slip_rs"] or 0)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None, None
+    return (cost, risk) if risk > 0 else (None, None)
+
+
 def payload(cfg, qs=None):
     qs = qs or {}
     c = db.connect()
@@ -958,8 +1000,13 @@ def payload(cfg, qs=None):
     grid = qs.get("v", ["single"])[0] == "grid"
     chart_syms = (watch[:10] if grid else [sel]) if watch else []      # grid view charts every watched stock (max 10)
     dfs = fetch_all_bars(chart_syms)
+    eq = max(cfg["capital"] + funds + realized_all, 0.0)             # same sizing as main.day_cfg, for the live cost/risk panel
+    mt = cfg.get("max_trades_per_day") or 1
+    cx = {"risk": eq * cfg.get("risk_pct", 0.015), "cap": eq / mt, "slip": cfg.get("slippage", 0),
+          "atr_min": cfg.get("stop_atr_min", 0.5), "atr_max": cfg.get("stop_atr_max", 2.0)}
 
     trades, realized_today, unreal, unreal_ok, n_open, wins, n_closed = [], 0.0, 0.0, True, 0, 0, 0
+    cost_sum, risk_sum = 0.0, 0.0                                    # closed trades only, for the cost/risk tile
     for t in day:
         row = {"symbol": t["symbol"], "side": t["side"], "qty": t["qty"], "entry": t["entry_price"],
                "stop": t["stop"], "target": t["target"], "status": t["status"], "bar": None}
@@ -971,6 +1018,11 @@ def payload(cfg, qs=None):
             n_closed += 1
             wins += net > 0
             row.update(exit=t["exit_price"], reason=t["exit_reason"], pnl=t["net"])
+            cost, risk = _cost_parts(t)
+            if cost is not None:
+                row["costRisk"] = cost / risk
+                cost_sum += cost
+                risk_sum += risk
         else:
             n_open += 1
             px = last_price(t["symbol"])
@@ -1009,10 +1061,12 @@ def payload(cfg, qs=None):
         "live": live_on, "pill": pill, "beatMsg": beat_msg, "hbAge": int(age) if live_on else None,
         "realizedToday": realized_today, "unreal": unreal if unreal_ok else None, "total": total if unreal_ok else None,
         "nOpen": n_open, "nClosed": n_closed, "wins": int(wins), "trades": trades,
+        "costRisk": cost_sum / risk_sum if risk_sum else None, "costMax": cfg.get("max_cost_to_risk"),
         "watch": watch, "watchDay": wday, "sel": sel,
-        "ind": {"minAtr": cfg["min_atr_pct"] * 100, "minRv": cfg["min_relvol"], "rsiL": [55, 72], "rsiS": [28, 45]},
+        "ind": {"minAtr": cfg["min_atr_pct"] * 100, "minRv": cfg["min_relvol"], "rsiL": [55, 72], "rsiS": [28, 45],
+                "maxCost": cfg["max_cost_to_risk"] * 100 if cfg.get("max_cost_to_risk") is not None else None},
         "showPat": show_pat, "chg": chg, "orBars": int(cfg.get("or_bars", 3)),
-        "view": "grid" if grid else "single", "bars": {s: bars_payload(df) for s, df in dfs.items()},
+        "view": "grid" if grid else "single", "bars": {s: bars_payload(df, cx) for s, df in dfs.items()},
         "picksDay": str(nxt) if nxt else "",
         "picks": [{"rank": p["rank"], "symbol": p["symbol"], "bias": "LONG" if p["bias"] > 0 else "SHORT",
                    "score": float(p["score"]), "use": "watching" if p["rank"] <= n else "extra"} for p in picks],
