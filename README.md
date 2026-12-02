@@ -51,21 +51,29 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-Python 3.10 or newer is recommended. If PowerShell blocks the activate script, run
+Developed and tested on Python 3.14 on Windows. If PowerShell blocks the activate script, run
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 ### 2. Configure
-```powershell
-copy .env.example .env
-```
-Open `.env` and fill in only what you need. Everything is optional for a first run:
+Everything below is optional. The project runs without any keys; you only lose Telegram alerts and Upstox sandbox orders.
+The code reads these from **environment variables** (it does not load a `.env` file), so set them in PowerShell:
 
-| Setting | Needed for |
+| Variable | Needed for |
 |---|---|
-| Telegram token and chat id (names in `.env.example`) | Telegram alerts |
-| `UPSTOX_SANDBOX_ACCESS_TOKEN` | Upstox sandbox orders (only if `"broker": "sandbox"`) |
+| `TG_TOKEN`, `TG_CHAT` | Telegram alerts (bot token and chat id) |
+| `UPSTOX_SANDBOX_ACCESS_TOKEN` | Upstox sandbox orders (only if `"broker": "sandbox"` in `config.json`) |
 
-`.env` is git-ignored. Never commit keys.
+For the current terminal only:
+```powershell
+$env:TG_TOKEN = "your_telegram_bot_token"
+$env:TG_CHAT  = "your_telegram_chat_id"
+```
+To keep them for future terminals and scheduled tasks (open a new terminal afterwards):
+```powershell
+setx TG_TOKEN "your_telegram_bot_token"
+setx TG_CHAT  "your_telegram_chat_id"
+```
+`.env.example` lists the variable names. Never commit real keys; `.env` files are git-ignored.
 
 Review `config.json`. The main settings are starting capital, `risk_pct`, `max_trades_per_day`,
 `max_cost_to_risk`, `holidays`, the stock `universe`, and `"broker"` (`"paper"` sends nothing, `"sandbox"`
@@ -141,7 +149,7 @@ All data is public market data (NSE stock prices from Yahoo Finance via `yfinanc
 database, saved bars and `.env` stay on the local machine and are not in this repository.
 
 ## Built with (third-party)
-Libraries, APIs and assets used (exact versions in `requirements.txt`):
+Libraries, APIs and assets used (full list in `requirements.txt`):
 
 | Item | Used for |
 |---|---|
