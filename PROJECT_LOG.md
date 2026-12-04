@@ -170,3 +170,6 @@ Open to-do
 [ ] Weekly: run main.py train and main.py report, back up the data folder.
 [ ] Run main.py train once now; then after about 4 weeks compare model vs rules.
 ML gate is report only: nothing in live trading reads data/ml_gate.json.
+
+## 2026-12-04
+- README: title changed to TradeLab with a one-line tagline

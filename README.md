@@ -1,4 +1,6 @@
-# NSE Intraday Paper Trader
+# TradeLab
+
+*Automated NSE intraday trading engine: paper trading with optional Upstox sandbox orders.*
 
 A self-running system that tests intraday trading rules on NSE stocks without risking money.
 
