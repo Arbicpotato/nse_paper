@@ -601,7 +601,7 @@ requestAnimationFrame(function(){CH.forEach(function(c,i){c.size();if(!SEEN)setT
 
 TEMPLATE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NSE Intraday Paper Trader</title>
+<title>YourProjectName | NSE Paper Trading</title>
 %%LINKS%%
 <script>%%HEADJS%%</script><style>%%CSS%%</style></head><body>
 <div class="bg" id="bg" aria-hidden="true"></div>

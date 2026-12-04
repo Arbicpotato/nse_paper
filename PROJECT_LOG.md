@@ -160,6 +160,8 @@ Hypothetical outcomes for picks that never triggered; only the reason is logged.
 Skipped-by-limit trades are not logged as hypothetical trades.
 One trade per stock per day.
 Universe tickers are unverified guesses; failed downloads are skipped.
+## 2026-12-04
+- Dashboard: tab title changed to "YourProjectName | NSE Paper Trading"; favicon updated
 Open to-do
 [ ] Fill holidays in config.json from the NSE list.
 [ ] Apply log-file task change; allow-on-battery setting if laptop.
