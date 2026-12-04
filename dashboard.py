@@ -1,4 +1,4 @@
-"""Local dashboard (Frosted Forest Glass, v2). Run: python main.py dash  ->  http://127.0.0.1:8765 (auto-refreshes every 30 s).
+﻿"""Local dashboard (Frosted Forest Glass, v2). Run: python main.py dash  ->  http://127.0.0.1:8765 (auto-refreshes every 30 s).
 
 Chart view: pick a stock with the watchlist tabs (or ?s=SYMBOL). ?p=0 hides candlestick-pattern labels.
 Charts are display only - patterns are NOT used by the trading rules (rule version unchanged).
@@ -601,7 +601,8 @@ requestAnimationFrame(function(){CH.forEach(function(c,i){c.size();if(!SEEN)setT
 
 TEMPLATE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YourProjectName | NSE Paper Trading</title>
+<title>TradeLab | NSE Paper Trading</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 %%LINKS%%
 <script>%%HEADJS%%</script><style>%%CSS%%</style></head><body>
 <div class="bg" id="bg" aria-hidden="true"></div>
